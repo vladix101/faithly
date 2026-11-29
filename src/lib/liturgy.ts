@@ -1,12 +1,12 @@
-// Order of the Divine Liturgy of St John Chrysostom as heard by the faithful: the deacon's
-// litanies, the priest's exclamations and the people's (choir's) responses and hymns.
-// The priest's silent prayers are not included. App-authored text in Latin script; screens
-// pass it through ui() so it follows the user's script.
+// Text of the Divine Liturgy of St John Chrysostom as published by Parohija Aleksandrovac
+// (https://parohijaaleksandrovacka.blogspot.com/p/blog-page_0.html): the priest's exclamations,
+// the people's responses and hymns (Church Slavonic as sung, with the Serbian translation) and the
+// parish's explanatory notes. Stored in Cyrillic like the other content; screens render it with c().
 
-export type Speaker = 'deacon' | 'priest' | 'people' | 'reader';
+export type Speaker = 'priest' | 'people' | 'reader';
 
+/** Labels are app-authored (Latin); render with ui(). */
 export const SPEAKERS: Record<Speaker, string> = {
-  deacon: 'Đakon',
   priest: 'Sveštenik',
   people: 'Narod',
   reader: 'Čtec',
@@ -15,474 +15,603 @@ export const SPEAKERS: Record<Speaker, string> = {
 export interface LiturgyLine {
   who: Speaker;
   text: string;
+  /** Serbian translation of a Church Slavonic hymn. */
+  translation?: string;
 }
 
 export interface LiturgyPart {
   title: string;
-  /** Sung by the people/choir; shown in the "Pesme" view. */
+  /** Sung by the people; shown in the "Samo pesme" view. */
   hymn?: boolean;
+  /** Explanation shown before the text. */
   note?: string;
   lines: LiturgyLine[];
+  /** Explanation shown after the text. */
+  after?: string;
 }
 
 export interface LiturgySection {
   title: string;
-  intro?: string;
+  intro?: string[];
   parts: LiturgyPart[];
 }
 
-const d = (text: string): LiturgyLine => ({ who: 'deacon', text });
 const s = (text: string): LiturgyLine => ({ who: 'priest', text });
-const n = (text: string): LiturgyLine => ({ who: 'people', text });
+const n = (text: string, translation?: string): LiturgyLine => ({ who: 'people', text, translation });
 const r = (text: string): LiturgyLine => ({ who: 'reader', text });
 
-const AMIN = n('Amin.');
-const POMILUJ = n('Gospode, pomiluj.');
-const ZASTUPI = d('Zastupi, spasi, pomiluj i sačuvaj nas, Bože, blagodaću Tvojom.');
-const POMENUVSI = d(
-  'Pomenuvši presvetu, prečistu, preblagoslovenu, slavnu Vladičicu našu Bogorodicu i Prisnodevu Mariju sa svima svetima, sami sebe i jedni druge i sav život svoj Hristu Bogu predajmo.',
+const AMIN = n('Амин.');
+const POMILUJ = n('Господи, помилуј.');
+const POMILUJ_3 = n('Господи, помилуј (трипут).');
+const PODAJ = n('Подај, Господи.');
+const TEBJE = n('Тебје, Господи.');
+const ZASTITI = s('Заштити, спаси, помилуј и сачувај нас, Боже, благодаћу Твојом.');
+const POMENUVSI = s(
+  'Поменувши Пресвету, Пречисту, Преблагословену, Славну Владичицу нашу Богородицу и Приснодјеву Марију, са свима Светима, сами себе и једни друге, Христу Богу предајмо.',
 );
-const TEBI_GOSPODE = n('Tebi, Gospode.');
-const SLAVA_I_SADA = n('Slava Ocu i Sinu i Svetome Duhu, i sada i uvek i u vekove vekova. Amin.');
+const IZBAVI = s('Да нас избави од сваке невоље, гњева, опасности и тјескобе, Господу се помолимо.');
 
 const smallLitany = (exclamation: string): LiturgyLine[] => [
-  d('Opet i opet u miru Gospodu se pomolimo.'),
+  s('Опет и опет у миру Господу се помолимо.'),
   POMILUJ,
-  ZASTUPI,
+  ZASTITI,
   POMILUJ,
   POMENUVSI,
-  TEBI_GOSPODE,
+  TEBJE,
   s(exclamation),
   AMIN,
 ];
 
-const petitions = (closing: LiturgyLine): LiturgyLine[] => [
-  d('Dan ceo savršen, svet, miran i bezgrešan zamolimo od Gospoda.'),
-  n('Podaj, Gospode.'),
-  d('Anđela mira, vernog nastavnika, čuvara duša i tela naših, zamolimo od Gospoda.'),
-  n('Podaj, Gospode.'),
-  d('Oproštaj i otpuštenje grehova i sagrešenja naših zamolimo od Gospoda.'),
-  n('Podaj, Gospode.'),
-  d('Dobro i korisno dušama našim i mir svetu zamolimo od Gospoda.'),
-  n('Podaj, Gospode.'),
-  d('Ostalo vreme života svoga u miru i pokajanju da završimo, zamolimo od Gospoda.'),
-  n('Podaj, Gospode.'),
-  d('Hrišćanski kraj života našega, bezbolan, besprekoran, miran, i dobar odgovor na strašnom sudu Hristovom zamolimo.'),
-  n('Podaj, Gospode.'),
-  closing,
-  TEBI_GOSPODE,
+const petitions: LiturgyLine[] = [
+  s('Сав дан савршен, свет, миран и безгрешан од Господа молимо.'),
+  PODAJ,
+  s('Анђела мира, вјерног вођу, чувара душа и тијела наших од Господа молимо.'),
+  PODAJ,
+  s('Опроштај и отпуштење гријехова и сагрешења наших од Господа молимо.'),
+  PODAJ,
+  s('Добро и корисно душама нашим и мир свијету од Господа молимо.'),
+  PODAJ,
+  s('Остало вријеме живота свога у миру и покајању да проведемо, од Господа молимо.'),
+  PODAJ,
+  s('Крај живота нашега да буде хришћански, без бола, непостидан, миран и да добар одговор дамо на страшном Христовом суду, молимо.'),
+  PODAJ,
 ];
 
 export const LITURGY: LiturgySection[] = [
   {
-    title: 'Liturgija oglašenih',
-    intro:
-      'Pre početka sveštenik u oltaru tiho vrši proskomidiju – priprema hleb i vino za Svetu Tajnu i pominje žive i upokojene. Liturgija počinje javno blagoslovom Carstva.',
+    title: 'Литургија оглашених',
+    intro: [
+      'Прије сабрања вјерних у храм на свето богослужење свештеник врши Проскомидију, Предложење или Претходно Приношење (проскомизо – приносити). То је својеврсна молитвена припрема за Свету Литургију, а састоји се од символичног распоређивања евхаристијског хљеба на Св. Дискосу, улијевања вина у Св. Путир и помињања свих светих и свих чланова Цркве, како живих тако и представљених у Господу. Сврха Проскомидије је да се покаже како је цијела Црква представљена на Дискосу са Христом, Јагњетом (Агнецом) Божјим у средишту.',
+      'Божанствена Литургија почиње дијелом који се зове Литургија оглашених, зато што су се на њој некада скупљали сви чланови Цркве, као и Катихумени или Оглашени, тј. они који још нису крштени, или они који су због неког разлога били одлучени од заједнице и од Светог причешћа. Ријеч Литургија значи служба Богу, али у слободнијем и ширем преводу значи и заједничко дјело, наш заједнички одлазак ка Царству небеском, али у садашњем времену. Стога је сабрање свих вјерних, у исто вријеме и на истом мјесту, од изузетне важности за Цркву. Сама ријеч Црква означава сабрање свих вјерника сједињених у Христу, као једно Тијело којем је Христос Глава.',
+      'Према томе, заједнички долазак свих вјерних у цркву (храм) већ јесте Литургија, почетак кретања, мистичне литије, која нас води ка часној Трпези у Светињу Светих. Зато је важно да сви вјерници дођу на почетак Свете Литургије, и својим појањем сви да учествују. То кретање и пут почиње возгласом, тј. благосиљањем Царства Оца и Сина и Светога Духа.',
+      'Царство Божје је стварна тема Литургије, јер смо управо сада напустили све бриге овога свијета и упутили се у Царство Божје, у којем ћемо тек бити са Христом као Царем, по Његовом другом доласку, иако је предукус тог Царства већ сада и овде. Отуда овако свечане и величанствене одежде које носе епископ и свештеници, јер онај који служи Св. Литургију управо представља Христа као Цара и Бога.',
+    ],
     parts: [
       {
-        title: 'Početni blagoslov',
-        lines: [d('Blagoslovi, vladiko.'), s('Blagosloveno Carstvo Oca i Sina i Svetoga Duha, sada i uvek i u vekove vekova.'), AMIN],
-      },
-      {
-        title: 'Velika (mirna) jektenija',
-        note: 'Na svaku molbu narod odgovara: Gospode, pomiluj.',
+        title: 'Молитва Духу Светоме',
+        note: 'Пред почетак Св. Литургије епископ и свештеници врше Призив Светога Духа, тј. моле се Богу Духу Светоме да сиђе на њих и дарује им благодат Своју за вршење светог богослужења. Од Педесетнице, дана када је Свети Дух сишао на апостоле, Он, Треће Лице Свете Тројице, живи у Цркви и Цркву чини живом. Зато Га у Символу вјере називамо Господом Животворним, јер без Њега нема живота, нема Цркве, нема живота у Цркви.',
         lines: [
-          d('U miru Gospodu se pomolimo.'),
-          POMILUJ,
-          d('Za mir odozgo i za spasenje duša naših, Gospodu se pomolimo.'),
-          d('Za mir celoga sveta, za postojanost svetih Božjih Crkava i za sjedinjenje svih, Gospodu se pomolimo.'),
-          d('Za sveti hram ovaj i za one koji sa verom, pobožnošću i strahom Božjim ulaze u njega, Gospodu se pomolimo.'),
-          d('Za najsvetijeg patrijarha našeg (ime), za episkopa našeg (ime), za časno sveštenstvo, za đakonstvo u Hristu, za sav kliros i narod, Gospodu se pomolimo.'),
-          d('Za narod naš, za one koji upravljaju i za vojsku, Gospodu se pomolimo.'),
-          d('Za grad ovaj, za svaki grad i zemlju i za one koji sa verom žive u njima, Gospodu se pomolimo.'),
-          d('Za blagorastvorenje vazduha, za izobilje plodova zemaljskih i za mirna vremena, Gospodu se pomolimo.'),
-          d('Za one koji plove i putuju, za bolesne, za one koji stradaju, za zarobljene i za spasenje njihovo, Gospodu se pomolimo.'),
-          d('Da se izbavimo od svake nevolje, gneva, opasnosti i nužde, Gospodu se pomolimo.'),
-          ZASTUPI,
-          POMENUVSI,
-          TEBI_GOSPODE,
-          s('Jer Tebi pripada svaka slava, čast i poklonjenje, Ocu i Sinu i Svetome Duhu, sada i uvek i u vekove vekova.'),
-          AMIN,
-        ],
-      },
-      {
-        title: 'Prvi antifon',
-        hymn: true,
-        note: 'Peva se uz stihove psalma; nedeljom se mogu pevati i izobrazitelni antifoni (Psalam 103 i 146).',
-        lines: [n('Molitvama Bogorodice, Spase, spasi nas.')],
-      },
-      {
-        title: 'Mala jektenija',
-        lines: smallLitany('Jer je Tvoja vlast, i Tvoje je Carstvo i sila i slava, Oca i Sina i Svetoga Duha, sada i uvek i u vekove vekova.'),
-      },
-      {
-        title: 'Drugi antifon',
-        hymn: true,
-        note: 'Nedeljom: „vaskrsli iz mrtvih”; radnim danom: „divni u svetima”.',
-        lines: [n('Spasi nas, Sine Božji, vaskrsli iz mrtvih, pojemo Ti: Aliluja.'), SLAVA_I_SADA],
-      },
-      {
-        title: 'Jedinorodni Sine',
-        hymn: true,
-        lines: [
-          n(
-            'Jedinorodni Sine i Reči Božja, besmrtan budući, blagoizvoleo si radi našega spasenja ovaplotiti se od svete Bogorodice i Prisnodeve Marije; nepromenljivo si postao čovek, i raspet bivši, Hriste Bože, smrću si smrt pogazio. Ti si Jedan od Svete Trojice, proslavljen sa Ocem i Svetim Duhom – spasi nas.',
+          s(
+            'Царе Небески, Утјешитељу, Душе Истине, који си свуда и све испуњаваш, Ризнице добара и даваоче живота, дођи и усели се у нас и очисти нас од сваке нечистоте и спаси, Благи, душе наше!',
           ),
         ],
       },
       {
-        title: 'Mala jektenija',
-        lines: smallLitany('Jer si blag i čovekoljubiv Bog, i Tebi slavu uznosimo, Ocu i Sinu i Svetome Duhu, sada i uvek i u vekove vekova.'),
+        title: 'Почетни возглас',
+        lines: [s('Благословено Царство Оца и Сина и Светога Духа, сада и увијек и у вијекове вијекова.'), n('Амин.', 'Нека тако буде.')],
+        after:
+          '„Амин” се јавља у Светом Писму, гдје означава пристанак. Од давнина се користи као одговор на молитву или благослов, а од IX вијека користи се као завршетак сваке молитве.',
       },
       {
-        title: 'Treći antifon',
-        hymn: true,
-        note: 'Peva se tropar dana ili Blaženstva (Mt 5,3–12): „Blaženi siromašni duhom, jer je njihovo Carstvo nebesko…”',
-        lines: [n('U Carstvu Svome pomeni nas, Gospode, kada dođeš u Carstvu Svome.')],
-      },
-      {
-        title: 'Mali vhod – Vhodna pesma',
-        hymn: true,
-        note: 'Sveštenik izlazi sa Jevanđeljem. Posle vhodne pesme pevaju se tropari i kondaci dana.',
+        title: 'Велика јектенија',
+        note: 'Велика јектенија има свој назив од грчког глагола ектино, који значи уздизати. Јектенија је заједничка молитва Цркве коју Богу уздижу сви, тј. цијела Црква. Када кажемо ријеч Црква, онда при томе не мислимо само на храм или молитвени простор, него прије на заједницу вјерних окупљених око Христа, сједињених једном вјером и једним светим тајнама. Кроз прозбе Јектеније (ријечи које изговара ђакон или свештеник) и одговоре, човјек учи да се моли са Црквом и у Цркви, као дио Тијела Христовог. Због тога, сви вјерни заједно треба да одговарају на ове прозбе, тј. да поју „Господи помилуј”.',
         lines: [
-          d('Premudrost! Prosti!'),
-          n('Hodite, poklonimo se i pripadnimo ka Hristu. Spasi nas, Sine Božji, vaskrsli iz mrtvih, pojemo Ti: Aliluja.'),
-        ],
-      },
-      {
-        title: 'Trisveta pesma',
-        hymn: true,
-        note: 'Na Božić, Bogojavljenje, Lazarevu subotu, Vaskrs i Duhove umesto nje se peva: „Svi koji se u Hrista krstiste, u Hrista se obukoste. Aliluja.” Na Krstovdan i Krstopoklonu nedelju: „Krstu Tvome klanjamo se, Vladiko, i sveto Vaskrsenje Tvoje slavimo.”',
-        lines: [
-          d('Gospodu se pomolimo.'),
+          s('У миру Господу се помолимо.'),
           POMILUJ,
-          s('Jer si svet, Bože naš, i Tebi slavu uznosimo, Ocu i Sinu i Svetome Duhu, sada i uvek…'),
-          d('…i u vekove vekova.'),
-          AMIN,
-          n('Sveti Bože, Sveti Krepki, Sveti Besmrtni, pomiluj nas. (tri puta)'),
-          SLAVA_I_SADA,
-          n('Sveti Besmrtni, pomiluj nas.'),
-          n('Sveti Bože, Sveti Krepki, Sveti Besmrtni, pomiluj nas.'),
-        ],
-      },
-      {
-        title: 'Apostol',
-        note: 'Prokimen i čitanje iz Dela ili Poslanica apostolskih menjaju se prema danu.',
-        lines: [
-          d('Pazimo!'),
-          s('Mir svima.'),
-          r('I duhu tvome.'),
-          d('Premudrost!'),
-          r('Prokimen… (stih iz psalma)'),
-          d('Premudrost!'),
-          r('Čitanje iz poslanice svetog apostola…'),
-          d('Pazimo!'),
-          s('Mir tebi koji čitaš.'),
-          n('Aliluja, aliluja, aliluja. (uz stihove)'),
-        ],
-      },
-      {
-        title: 'Jevanđelje',
-        lines: [
-          d('Premudrost! Prosti! Čujmo sveto Jevanđelje.'),
-          s('Mir svima.'),
-          n('I duhu tvome.'),
-          d('Čitanje svetog Jevanđelja od (Mateja, Marka, Luke ili Jovana).'),
-          n('Slava Tebi, Gospode, slava Tebi.'),
-          d('Pazimo!'),
-          n('Slava Tebi, Gospode, slava Tebi. (posle čitanja)'),
-        ],
-      },
-      {
-        title: 'Sugubna (usrdna) jektenija',
-        note: 'Posle propovedi. Na molbe narod peva: Gospode, pomiluj (tri puta).',
-        lines: [
-          d('Recimo svi od sve duše i od svega uma svoga, recimo.'),
+          s('За вишњи мир и спасење душа наших, Господу се помолимо.'),
           POMILUJ,
-          d('Gospode Svedržitelju, Bože otaca naših, molimo Ti se, usliši i pomiluj.'),
+          s('За мир свега свијета, за непоколебљивост светих Божјих Цркава и сједињење свих, Господу се помолимо.'),
           POMILUJ,
-          d('Pomiluj nas, Bože, po velikoj milosti Svojoj, molimo Ti se, usliši i pomiluj.'),
-          n('Gospode, pomiluj. (tri puta)'),
-          d('Još se molimo za najsvetijeg patrijarha našeg (ime), za episkopa našeg (ime) i za svu u Hristu braću našu.'),
-          d('Još se molimo za narod naš, za one koji upravljaju i za vojsku.'),
-          d('Još se molimo za blažene i uvek pomena dostojne ktitore svetoga hrama ovog, i za sve pre upokojene oce i braću našu, pravoslavne koji ovde i svuda počivaju.'),
-          d('Još se molimo za milost, život, mir, zdravlje, spasenje, pohođenje, oproštaj i otpuštenje grehova slugu Božjih, braće svetoga hrama ovog.'),
-          d('Još se molimo za one koji donose darove i čine dobra u ovom svetom i svečasnom hramu, za one koji se trude, za pevače i za prisutni narod, koji očekuje od Tebe veliku i bogatu milost.'),
-          s('Jer si milostiv i čovekoljubiv Bog, i Tebi slavu uznosimo, Ocu i Sinu i Svetome Duhu, sada i uvek i u vekove vekova.'),
+          s('За овај свети храм и за оне који са вјером, побожношћу и страхом Божјим улазе у њега, Господу се помолимо.'),
+          POMILUJ,
+          s('За преосвештеног епископа нашег (име), за часно презвитерство, у Христу ђаконство, за сав клир и вјерни народ, Господу се помолимо.'),
+          POMILUJ,
+          s('За благовјерни и христољубиви род наш и за све православне хришћане, да им Господ Бог помогне и да одоле сваком непријатељу и противнику, Господу се помолимо.'),
+          POMILUJ,
+          s('За овај град, сваки град, крај и оне који са вјером бораве у њима, Господу се помолимо.'),
+          POMILUJ,
+          s('За благорастворење ваздуха, за изобиље плодова земаљских и времена мирна, Господу се помолимо.'),
+          POMILUJ,
+          s('За оне који плове, за путнике, болеснике, паћенике и сужње и за њихово спасење, Господу се помолимо.'),
+          POMILUJ,
+          IZBAVI,
+          POMILUJ,
+          ZASTITI,
+          POMILUJ,
+          s(
+            'Поменувши Пресвету, Пречисту, Преблагословену, Славну Владичицу нашу Богородицу и Приснодјеву (увијек Дјеву) Марију, са свима Светима, сами себе и једни друге, Христу Богу предајмо.',
+          ),
+          TEBJE,
+          s('Јер Теби приличи свака слава, част и поклоњење, Оцу и Сину и Светоме Духу, сада и увијек и у вијекове вијекова.'),
           AMIN,
         ],
       },
       {
-        title: 'Jektenija za oglašene',
-        note: 'Oglašeni su oni koji se pripremaju za krštenje. U mnogim hramovima ova jektenija se izostavlja.',
+        title: 'Први антифон (Прва слава)',
+        hymn: true,
+        note: 'Сада народ пјева први антифон. Користимо ријеч народ, а не хор, јер хор је кроз свештену историју Цркве настао из два разлога: први је потреба Цркве да Богу принесе најбоље и најљепше од онога што чинимо и с чиме живимо, а други разлог је да смо кроз нашу националну историју имали великих потешкоћа да слободно исповиједамо своју вјеру те су у храмовима пјевали само они који су имали довољно љубави према Богу да науче Свету Литургију и пјевају на њој. Иначе, хор представља сабрање свих вјерника и пјева на Литургији у име свих присутних, а народ са њима саслужује – пјева према својим могућностима.',
         lines: [
-          d('Pomolite se, oglašeni, Gospodu.'),
-          POMILUJ,
-          d('Verni, pomolimo se za oglašene, da ih Gospod pomiluje; da ih pouči rečju istine; da im otkrije Jevanđelje pravde; da ih sjedini sa svetom Svojom sabornom i apostolskom Crkvom.'),
-          d('Spasi, pomiluj, zastupi i sačuvaj ih, Bože, blagodaću Tvojom.'),
-          POMILUJ,
-          d('Oglašeni, glave svoje Gospodu priklonite.'),
-          TEBI_GOSPODE,
-          s('Da i oni sa nama slave prečasno i veličanstveno ime Tvoje, Oca i Sina i Svetoga Duha, sada i uvek i u vekove vekova.'),
-          AMIN,
-          d('Oglašeni, izađite! Da niko od oglašenih ne ostane. Verni, opet i opet u miru Gospodu se pomolimo.'),
+          n(
+            'Слава Оцу и Сину и Свјатому Духу, и ниње и присно и во вјеки вјеков, Амин. Благослови душе моја Господа, и всја внутрењаја моја, имја свјатоје јего. Благословен јеси Господи.',
+            'Слава Оцу и Сину и Светоме Духу, и сада и увијек и у вијекове вијекова, Амин. Благослови душо моја, Господа, и све што је у мени свето име његово! Благословен јеси, Господе.',
+          ),
         ],
+        after:
+          'Антифони су молитве које су некада наизмјенично изговарала два хора (отуда у храмовима двије пјевнице). Данас су то солиста и хор. Антифони уопштено означавају радосно величање, тј. хвалу Богу, јер су се вјерни сабрали да би срели Господа, а сада то сабрање (Црква) изражава радост због тог сусрета.',
+      },
+      {
+        title: 'Мала јектенија',
+        lines: smallLitany('Јер је Твоја моћ и Твоје је Царство и сила и слава, Оца и Сина и Светога Духа и сада и увијек и у вијекове вијекова.'),
+      },
+      {
+        title: 'Други антифон (Друга слава) – Јединородни Сине',
+        hymn: true,
+        lines: [
+          n(
+            'Слава Оцу и Сину и Свјатому Духу, и ниње и присно и во вјеки вјеков, Амин. Јединородниј Сине и Слове Божиј, безсмертен сиј и изволивиј спасенија нашего ради воплотитисја от свјатија Богородици и приснодјеви Марији, непреложно вочеловјечивисја: распнијсја же Христе Боже, смертију смерт поправиј, једин сиј Свјатија Тројици, спрослављајемиј Отцу и Свјатому Духу, спаси нас.',
+            'Слава Оцу и Сину и Светоме Духу, и сада и увијек и вијекове вијекова, Амин. Јединородни Сине и Ријечи Божја, бесмртан си, и изволивши да спасења нашега ради оваплотиш се од Свете Богородице, увијек Дјеве Марије, неизмјењиво човјек си постао, а када си распет, Христе Боже, смрћу си смрт сатро; један си од Свете Тројице, прослављан с Оцем и Светим Духом, спаси нас.',
+          ),
+        ],
+      },
+      {
+        title: 'Мала јектенија',
+        lines: smallLitany('Јер си благ и човјекољубив Бог и Теби славу узносимо, Оцу и Сину и Светоме Духу и сада и увијек и у вијекове вијекова.'),
+      },
+      {
+        title: 'Трећи антифон (Блаженства)',
+        hymn: true,
+        lines: [
+          n(
+            'Блажени милостиви, јако тии помиловани будут;\nБлажени чисти сердцем, јако тии Бога узрјат;\nБлажени миротворци, јако тии синове Божији нарекутсја;\nБлажени изгнани правде ради, јако тјех јест Царство небесноје;\nБлажени јесте, јегда поносјат вам, и изженут, и рекут всјак зол глагол, на ви лажушче мене ради.\nРадујтесја и веселитесја, јако мазда ваша многа на небесјех.\nСлава Отцу и Сину и Свјатому Духу, и ниње и присно и во вјеки вјеков, Амин.',
+            'Блажени милостиви, јер ће бити помиловани;\nБлажени чисти срцем, јер ће Бога видјети;\nБлажени миротворци, јер ће се синови Божији назвати;\nБлажени прогнани правде ради, јер је њихово Царство небеско;\nБлажени сте када вас срамоте и прогоне и лажући говоре против вас свакојаке рђаве ријечи, због мене.\nРадујте се и веселите се, јер је велика плата ваша на небесима.\nСлава Оцу и Сину и Светоме Духу, и сада и увијек и у вијекове вијекова, амин.',
+          ),
+        ],
+        after: 'Затим се пјева богородични тропар.',
+      },
+      {
+        title: 'Мали вход – Входно',
+        hymn: true,
+        note: 'За вријеме пјевања трећег стиха овог Антифона чини се Вход (улазак) са Јеванђељем. Мали вход или улазак у Олтар представља улазак Христа у свијет (историју) и почетак Његове мисије (проповиједи), јер Јеванђеље које носи ђакон представља самога Христа (Ријеч Божју) као Доброг Пастира и Спаситеља, који ће доћи са славом да суди живима и мртвима. Свјећоносци који иду испред Јеванђеља представљају старозавјетне Пророке, као глас Божји који иде пред Христом и објављује Његов долазак. Мали вход је и прилика да епископ уђе у Олтар, те се тиме поменута символика појачава. Кроз епископа и у њему сви ми улазимо у Светињу над Светињама, јер се све сабрање (Црква) возглављује у епископу и кроз њега сада сви стојимо пред престолом Божјим. Епископ, дакле, представља сву Цркву, као заједницу вјерних, а истовремено и самога Христа, који кроз витлејемску ноћ долази у свијет и Крштењем започиње своју Првосвештеничку службу. По Входу свештеник стаје на Св. Двери и каже:',
+        lines: [
+          s('Премудрост, смјерно стојмо!'),
+          n(
+            'Приидите, поклонимсја и припадем ко Христу; Спаси ни, Сине Божиј, воскресиј из мертвих, појушчија Ти: Алилуја.',
+            'Ходите, поклонимо се и припаднимо Христу; спаси нас, Сине Божји, васкрсли из мртвих, који Ти пјевамо: Алилуја.',
+          ),
+        ],
+        after:
+          '„Воскресиј из мертвих” пјева се недјељом, а на светитељске празнике иде: „Во Свјатиј дивен си”. На Богородичне празнике појемо: „Молитвами Богородици”.',
+      },
+      {
+        title: 'Тропари и кондаци',
+        note: 'На овом мјесту обично се за пјевницом пјевају прописани тропари и кондаци. Тропар је пјесма у славу светитеља, химна светитељу. Кондак је, такође, врста химне која прати тропар. Литургија Оглашених назива се и Литургија ријечи. Врхунац овог дијела Литургије јесте када Господ говори нама кроз Свето писмо (Апостол и Јеванђеље).',
+        lines: [],
+      },
+      {
+        title: 'Трисвета пјесма',
+        hymn: true,
+        lines: [
+          s('Јер си свет, Боже наш, и Теби славу узносимо, Оцу и Сину и Светоме Духу, сада и увијек и у вијекове вијекова.'),
+          n(
+            'Амин. Свјатиј Боже, Свјатиј крјепкиј, Свјатиј безсмертниј помилуј нас (2х), Свјатиј Боже, Свјатиј крјепкиј, Свјатиј безсмертниј помилуј нас.\nСлава Оцу и Сину и Свјатому Духу, и ниње и присно и во вјеки вјеков, Амин.\nСвјатиј безсмертниј помилуј нас.\nСвјатиј Боже, Свјатиј крјепкиј, Свјатиј безсмертниј помилуј нас.',
+            'Амин. Свети Боже, Свети крепки, Свети бесмртни, помилуј нас (трипут).\nСлава Оцу и Сину и Светоме Духу, и сада и увијек и у све вијекове, Амин.\nСвети бесмртни, помилуј нас.\nСвети Боже, Свети крепки, Свети бесмртни, помилуј нас.',
+          ),
+        ],
+      },
+      {
+        title: 'Читање Апостола',
+        lines: [
+          s('Пазимо! Мир свима!'),
+          r('И духови твојему. (И духу твоме).'),
+          s('Премудрост!'),
+          r('Прокимен, глас...'),
+          s('Премудрост!'),
+          r('Наслов апостола...'),
+          s('Пазимо!'),
+        ],
+        after:
+          'Слиједи читање Апостола, а за то вријеме свештеник кади олтар и Цркву. Свештеник, као икона Христова, даје нам мир Божји, не као што га свијет даје, већ вишњи мир, мир који изграђује изнутра. Прокимен је стих из Старог Завјета, најчешће из Псалама Давидових, који говори о празнику који славимо.',
+      },
+      {
+        title: 'Алилуја',
+        note: 'По завршетку читања:',
+        lines: [s('Мир ти. Премудрост!'), r('Алилуја, Алилуја, Алилуја.')],
+        after:
+          'Алилуја – Слава Теби, Господе! Кађење има своју символику: Мирисни дим визуелно символише присуство Светога Духа у храму, а сâм мирис треба да нас подсјети на миомирис наше молитве и уопште нашег чистог исповиједања вјере. Када свештеник кади у нашем правцу, треба побожно да се поклонимо и да се прекрстимо.',
+      },
+      {
+        title: 'Читање Јеванђеља',
+        lines: [
+          s('Премудрост! Смјерно стојмо, чујмо Свето Јеванђеље. Мир свима!'),
+          n('И духови твојему.', 'И духу твоме.'),
+          s('Читање Светог Јеванђеља по... (изговара име Јеванђелиста).'),
+          n('Слава Тебје Господи, слава Тебје.', 'Слава Теби, Господе, слава Теби.'),
+          s('Пазимо!'),
+          n('Слава Тебје Господи, слава Тебје. (по читању Јеванђеља)', 'Слава Теби, Господе, слава Теби.'),
+        ],
+      },
+      {
+        title: 'Сугуба јектенија',
+        note: 'Свештеник изговара Сугубу (удвојену) јектенију, као заједничку молитву у којој залазимо у личне потребе сваког појединца.',
+        lines: [
+          s('Рецимо сви из све душе и од свега ума свога, рецимо.'),
+          POMILUJ,
+          s('Господе Сведржитељу, Боже отаца наших, молимо Ти се, услиши и помилуј.'),
+          POMILUJ,
+          s('Помилуј нас, Боже, по великој милости својој, молимо Ти се, услиши и помилуј.'),
+          POMILUJ_3,
+          s('Још се молимо за благовјерни и христољубиви род наш и за све православне хришћане.'),
+          POMILUJ_3,
+          s('Још се молимо за преосвећеног епископа нашег (име) и за сву у Христу браћу нашу.'),
+          POMILUJ_3,
+          s('Још се молимо за браћу нашу, свештенике, ђаконе и за све у Христу братство наше.'),
+          POMILUJ_3,
+          s('Још се молимо за милост, живот, мир, здравље, спасење, похођење, опроштај и отпуштење гријехова слугу Божјих, браће овога светога храма.'),
+          POMILUJ_3,
+          s(
+            'Још се молимо за блажене и незаборавне свете патријархе православне, за благочестиве цареве и благовијерне царице, за осниваче овога светога храма и за све до сада преминуле оце и браћу нашу који овдје почивају и за православне свуда.',
+          ),
+          POMILUJ_3,
+          s('Још се молимо за оне који плодове доносе и добро творе у светом и свечасном храму овоме, за оне који се труде, који пјевају и за присутни народ који очекује од Тебе велику и богату милост.'),
+          POMILUJ_3,
+          s('Јер си милостив и човјекољубив Бог и Теби славу узносимо Оцу и Сину и Светоме Духу, сада и увијек и у вијекове вијекова.'),
+          AMIN,
+        ],
+      },
+      {
+        title: 'Јектенија за упокојене',
+        note: 'Ова јектенија користи се на задушнице или када се служи посебна Литургија за покојне (нпр. на Видовдан служимо за погинуле борце...), али не врши се недјељом и на Господње празнике.',
+        lines: [
+          s('Помилуј нас, Боже, по великој милости Својој, молимо Ти се, услиши и помилуј.'),
+          POMILUJ_3,
+          s('Још се молимо за упокојење душа уснулих слугу Божјих (имена), и да им се опрости сваки гријех вољни и невољни.'),
+          POMILUJ_3,
+          s('Да Господ Бог наш настани душе њихове гдје праведници почивају.'),
+          POMILUJ_3,
+          s('Милост Божју, Царство Небеско, и опроштај гријехова њихових молимо од Христа, бесмртнога Цара и Бога нашега.'),
+          PODAJ,
+          s('Господу се помолимо.'),
+          POMILUJ,
+          s('(говори молитву и возглас)'),
+          AMIN,
+        ],
+      },
+      {
+        title: 'Јектенија за оглашене',
+        note: 'Слиједи јектенија којом се обраћамо директно Катихуменима (Оглашенима), али и сабраном вјерном народу да се помоле за њих да их Господ помилује и присаједини својој светој Цркви. За то вријеме Епископ и свештеници моле се за Катихумене (Оглашене), који ће након ове јектеније напустити св. храм и богослужење. Зашто се данас, када у Цркви немамо катихумене, ипак читају јектеније за оглашене, и они не напуштају храм? – Данас има много људи који су крштени, али својим животом показују да нису достојни да учествују у Литургији. Ту спадају сви који се не кају за своје гријехове, који свјесно крше Божије заповјести, који у своме срцу гаје мржњу и зло према ближњему... Сви смо дужни да преиспитамо свој живот и да душом и срцем молимо Господа за опроштај својих гријехова. Свету Литургију свакако нећемо мијењати, а свако треба поступити према својој савјести.',
+        lines: [
+          s('Оглашени, помолите се Господу.'),
+          POMILUJ,
+          s('Вјерни, помолимо се за оглашене.'),
+          POMILUJ,
+          s('Да их Господ помилује.'),
+          POMILUJ,
+          s('Да их научи ријечи истине.'),
+          POMILUJ,
+          s('Да им открије Јеванђеље правде.'),
+          POMILUJ,
+          s('Да их присаједини својој светој, саборној и апостолској Цркви.'),
+          POMILUJ,
+          s('Спаси, помилуј, заштити и сачувај их, Боже, благодаћу својом.'),
+          POMILUJ,
+          s('Оглашени, главе своје Господу приклоните.'),
+          n('Тебје, Господи (велико, а ако ђакон служи – мало).'),
+          s('Да и они с нама славе пречасно и величанствено име Твоје, Оца и Сина и Светога Духа, сада и увијек и у вијекове вијекова.'),
+          AMIN,
+        ],
+        after:
+          'Код ријечи „Да им открије Јеванђеље правде” свештеник отвара Антиминс – платно на којем је осликана сцена полагања Тијела Христовог у Гроб, а у које је ушивена честица моштију светитеља. Без Антиминса не може се служити Св. Литургија! Антиминс освештава Епископ и даје га на употребу парохијском храму, тј. надлежном свештенику.',
       },
     ],
   },
   {
-    title: 'Liturgija vernih',
+    title: 'Литургија вјерних',
     parts: [
       {
-        title: 'Jektenije vernih',
+        title: 'Јектеније вјерних',
         lines: [
-          d('Opet i opet u miru Gospodu se pomolimo.'),
+          s('Ви који сте оглашени, изиђите, оглашени, изиђите; ви који сте оглашени, изиђите; нико од оглашених да не остане, а ви који сте вјерни: опет и опет у миру Господу се помолимо.'),
+          n('Господи, помилуј (велико, а ако ђакон служи – мало).'),
+          ZASTITI,
           POMILUJ,
-          d('Premudrost!'),
-          s('Jer Tebi pripada svaka slava, čast i poklonjenje, Ocu i Sinu i Svetome Duhu, sada i uvek i u vekove vekova.'),
+          s('Премудрост! Јер Теби приличи свака слава, част и поклоњење, Оцу и Сину и Светоме Духу, сада и увијек и у вијекове вијекова.'),
           AMIN,
-          d('Opet i opet u miru Gospodu se pomolimo.'),
+          s('Опет и опет у миру Господу се помолимо.'),
+          n('Господи, помилуј (велико, а ако ђакон служи – мало).'),
+          ZASTITI,
           POMILUJ,
-          d('Premudrost!'),
-          s('Da bismo, čuvani uvek vlašću Tvojom, Tebi slavu uznosili, Ocu i Sinu i Svetome Duhu, sada i uvek i u vekove vekova.'),
-          AMIN,
+          s('Премудрост! Да свагда, чувани влашћу Твојом, Теби славу узносимо, Оцу и Сину и Светоме Духу, сада и увијек и у вијекове вијекова.'),
         ],
       },
       {
-        title: 'Heruvimska pesma',
+        title: 'Херувимска пјесма',
         hymn: true,
-        note: 'Peva se polako, dok sveštenik kadi i priprema Veliki vhod.',
-        lines: [n('Mi, koji Heruvime tajanstveno izobražavamo i Životvornoj Trojici Trisvetu pesmu pevamo, svaku sada životnu brigu odložimo.')],
-      },
-      {
-        title: 'Veliki vhod',
-        hymn: true,
-        note: 'Darovi se prenose sa žrtvenika na Časnu trpezu.',
-        lines: [
-          s('Sve vas, pravoslavne hrišćane, da pomene Gospod Bog u Carstvu Svome, svagda, sada i uvek i u vekove vekova.'),
-          AMIN,
-          n('Da bismo primili Cara svih, Koga nevidljivo okružuju anđelski činovi. Aliluja, aliluja, aliluja.'),
-        ],
-      },
-      {
-        title: 'Jektenija molbena',
-        note: 'Na prve molbe narod odgovara: Gospode, pomiluj.',
-        lines: [
-          d('Ispunimo molitvu svoju Gospodu.'),
-          POMILUJ,
-          d('Za prinesene časne Darove, Gospodu se pomolimo.'),
-          d('Za sveti hram ovaj i za one koji sa verom, pobožnošću i strahom Božjim ulaze u njega, Gospodu se pomolimo.'),
-          d('Da se izbavimo od svake nevolje, gneva, opasnosti i nužde, Gospodu se pomolimo.'),
-          ZASTUPI,
-          POMILUJ,
-          ...petitions(POMENUVSI),
-          s('Milošću jedinorodnoga Sina Tvoga, sa Kojim si blagosloven, sa presvetim i blagim i životvornim Tvojim Duhom, sada i uvek i u vekove vekova.'),
-          AMIN,
-        ],
-      },
-      {
-        title: 'Celiv mira',
-        lines: [
-          s('Mir svima.'),
-          n('I duhu tvome.'),
-          d('Ljubimo jedni druge, da bismo jednomisleno ispovedili…'),
-          n('…Oca i Sina i Svetoga Duha, Trojicu jednosušnu i nerazdeljivu.'),
-          d('Vrata, vrata! Premudrošću pazimo!'),
-        ],
-      },
-      {
-        title: 'Simvol vere',
-        hymn: true,
-        note: 'Izgovara ga ili peva sav narod zajedno.',
         lines: [
           n(
-            'Verujem u jednoga Boga Oca, Svedržitelja, Tvorca neba i zemlje i svega vidljivog i nevidljivog. I u jednoga Gospoda Isusa Hrista, Sina Božjeg, Jedinorodnog, od Oca rođenog pre svih vekova; Svetlost od Svetlosti, Boga istinitog od Boga istinitog, rođenog, nestvorenog, jednosušnog Ocu, kroz Koga je sve postalo; Koji je radi nas ljudi i radi našeg spasenja sišao s nebesa, i ovaplotio se od Duha Svetoga i Marije Djeve, i postao čovek; I Koji je raspet za nas u vreme Pontija Pilata, i stradao, i pogreben; I Koji je vaskrsao u treći dan, po Pismu; I Koji se uzneo na nebesa i sedi s desne strane Oca; I Koji će opet doći sa slavom, da sudi živima i mrtvima, Njegovom Carstvu neće biti kraja. I u Duha Svetoga, Gospoda, Životvornoga, Koji od Oca ishodi, Kome se zajedno sa Ocem i Sinom klanjamo i Koga zajedno slavimo, Koji je govorio kroz proroke. U jednu, svetu, sabornu i apostolsku Crkvu. Ispovedam jedno krštenje za oproštaj grehova. Čekam vaskrsenje mrtvih, i život budućeg veka. Amin.',
+            'Амин. Иже херувими тајно образујушче, и животворјашчеј Тројицје, трисвјатују пјесан припјевајушче, всјакоје ниње житејскоје отложим попеченије.',
+            'Амин. Ми који херувиме тајанствено изображавамо и Животворној Тројици Трисвету пјесму пјевамо, сваку сада животну бригу оставимо.',
+          ),
+        ],
+        after:
+          'Док народ пјева Херувимску пјесму, свештеник у олтару чита молитву Херувимске пјесме. Након тога кади олтар и Цркву, па и сам говори Херувимску пјесму три пута. Затим, узевши воздух, полаже га на плећа, а у руке узима Путир и Дискос. Тако чини Велики вход: излази на сјеверне двери, док пред њим иду свјећоносци, и стаје на солеју, окренувши се вјернима, молећи се за све хришћане, епископа, свештенике и монахе и све који су присутни на Св. Литургији.',
+      },
+      {
+        title: 'Велики вход',
+        hymn: true,
+        note: 'Епископ пере руке пред приношење Дарова, тј. преношење Дарова са Жртвеника на Св. Престо, како би чисте душе, чистог срца, али и чистих руку, био припремљен за оно што сада слиједи, а то је Велики вход: Свештеници излазе на сјеверне двери Олтара, носећи Часне Дарове и показујући их вјернима, молећи се и помињући све Црквене чинове, док пред њима иду свјећоносци. Велики вход је подвиг Цркве као сабрања, јер Црква сада приноси Богу новозавјетну бескрвну жртву у виду хљеба и вина. Ово су плодови вјерног народа који обрађује и усавршава свијет који је Бог створио и даровао га нама људима. Ти плодови приносе се Богу као наш свеукупан принос Христу, наша жртва према Њему, као уздарје на дар Његове жртве за нас. Кроз те дарове ми приносимо сами себе и сав живот свој, као што је Христос, из љубави, принио себе за нас.',
+        lines: [
+          s('Благочестиви и христољубиви род хришћански, ктиторе и приложнике светога храма овога да помене Господ Бог у Царству своме...'),
+          n(
+            'Амин. Јако да царја всјех подимем, ангелскими невидимо дориносима чинми: Алилуја, Алилуја, Алилуја.',
+            'Амин. Као они који ће примити Цара свих, анђелским силама невидљиво праћеног. Алилуја, Алилуја, Алилуја.',
+          ),
+        ],
+        after:
+          'Свештеник полаже Дарове на Часну Трпезу и у продужетку чита молитву Приношења, у којој се моли Господу да их прими у свој свети и наднебески жртвеник како би, примивши их, претворио их у своје Тијело и своју Крв, у самога Себе, и тиме нам даровао лијек бесмртности.',
+      },
+      {
+        title: 'Прозбена јектенија',
+        note: 'Прозбена јектенија, у којој молимо од Господа све оно што је добро и корисно душама нашим, као и за животне услове у којима ћемо се у миру и покајању припремати за крај нашег овоземаљског живота.',
+        lines: [
+          s('Допунимо молитву своју Господу.'),
+          POMILUJ,
+          s('За предложене Часне Дарове, Господу се помолимо.'),
+          POMILUJ,
+          s('За овај свети храм и за оне који са вјером, побожношћу и страхом Божјим улазе у њега, Господу се помолимо.'),
+          POMILUJ,
+          IZBAVI,
+          n('Господи, помилуј (велико, а ако ђакон служи – мало).'),
+          ZASTITI,
+          POMILUJ,
+          ...petitions,
+          POMENUVSI,
+          TEBJE,
+          s('Милосрђем Јединороднога Сина Твога, са којим си благословен, са пресветим и благим и животворним Твојим Духом, сада и увијек и у вијекове вијекова.'),
+          AMIN,
+        ],
+      },
+      {
+        title: 'Мир свима',
+        note: 'Дајући нам Мир Божји, не као што га свијет даје, епископ нас уводи у Канон Евхаристије, најсветији дио Св. Литургије. Да бисмо се за њега достојно припремили, потребно је да покажемо љубав једни према другима. Цјеливајући један другог, изговарамо: Христос је међу нама! Јесте и биће! Јединство у љубави битан је предуслов да бисмо могли јединствено и једнодушно исповиједати вјеру у једнога Бога као Свету Тројицу. Зато сви заједно изговарамо Символ вјере!',
+        lines: [
+          s('Мир свима.'),
+          n('И духови твојему.', 'И духу твоме.'),
+          s('Љубимо једни друге да бисмо једнодушно исповиједали:'),
+          n('Оца и Сина и Свјатаго Духа, Тројицу јединосушнују и нераздјељнују.', 'Оца и Сина и Светога Духа, Тројицу једносуштну и нераздјељиву.'),
+          s('Двери, двери, са мудрошћу пазимо!'),
+        ],
+        after:
+          'Овај позив ђакона остао је из ранохришћанских времена, када се у моменту исповиједања вјере најстрожије морало водити рачуна о томе ко је у храму, те позив: Двери, двери данас значи да морамо бити пажљиви и прецизни код исповиједања вјере. Платно које свештеници држе зове се воздух, а символише таласање ваздуха и покретање сила небеских у моменту силаска Духа Светога.',
+      },
+      {
+        title: 'Символ вјере (исповиједање вјере)',
+        hymn: true,
+        lines: [
+          n(
+            'Вјерујем у једнога Бога Оца, Сведржитеља, Творца неба и земље и свега видљивог и невидљивог.\nИ у једнога Господа Исуса Христа, Сина Божјег, Јединородног, од Оца рођеног прије свих вијекова; Свјетлост од Свјетлости, Бога истинитог од Бога истинитог; рођеног, нествореног, једносуштног Оцу, кроз Кога је све постало;\nКоји је ради нас људи и ради нашега спасења сишао с небеса, и оваплотио се од Духа Светога и Марије Дјеве и постао човјек;\nИ Који је распет за нас у вријеме Понтија Пилата, и страдао и био погребен;\nИ Који је васкрсао у трећи дан по Писму;\nИ Који се вазнио на небеса и сједи са десне стране Оца;\nИ Који ће опет доћи са славом, да суди живима и мртвима, Његовом царству неће бити краја.\nИ у Духа Светога, Господа, Животворног, Који од Оца исходи, Који се са Оцем и Сином заједно поштује и заједно слави, Који је говорио кроз пророке.\nУ једну свету, саборну и апостолску Цркву.\nИсповиједам једно крштење за опроштење гријехова.\nЧекам васкрсење мртвих.\nИ живот будућега вијека. Амин!',
           ),
         ],
       },
       {
-        title: 'Milost mira',
+        title: 'Канон Евхаристије – Милост мира',
         hymn: true,
-        note: 'Početak anafore – glavne evharistijske molitve.',
         lines: [
-          d('Stojmo dobro, stojmo sa strahom, pazimo, da sveto prinošenje u miru prinesemo.'),
-          n('Milost mira, žrtvu hvale.'),
-          s('Blagodat Gospoda našega Isusa Hrista, i ljubav Boga i Oca, i zajednica Svetoga Duha, da bude sa svima vama.'),
-          n('I sa duhom tvojim.'),
-          s('Gore imajmo srca!'),
-          n('Imamo ih ka Gospodu.'),
-          s('Blagodarimo Gospodu!'),
-          n('Dostojno je i pravedno klanjati se Ocu i Sinu i Svetome Duhu, Trojici jednosušnoj i nerazdeljivoj.'),
-        ],
-      },
-      {
-        title: 'Pobednička pesma',
-        hymn: true,
-        note: 'Anđelska pesma iz Isaije 6,3 i pozdrav Hristu pri ulasku u Jerusalim (Mt 21,9).',
-        lines: [
-          s('Pobedničku pesmu pevajući, kličući, vapijući i govoreći:'),
-          n('Svet, Svet, Svet Gospod Savaot, puna su nebesa i zemlja slave Tvoje. Osana na visini! Blagosloven Koji dolazi u ime Gospodnje. Osana na visini!'),
-        ],
-      },
-      {
-        title: 'Ustanovljenje Evharistije',
-        lines: [
-          s('Uzmite, jedite, ovo je Telo Moje, koje se za vas lomi radi otpuštenja grehova.'),
-          AMIN,
-          s('Pijte iz nje svi, ovo je Krv Moja Novoga Zaveta, koja se za vas i za mnoge proliva radi otpuštenja grehova.'),
-          AMIN,
-          s('Tvoje od Tvojih Tebi prinoseći, zbog svega i za sve.'),
-        ],
-      },
-      {
-        title: 'Tebe pojemo',
-        hymn: true,
-        note: 'Dok se ova pesma peva, sveštenik tiho priziva Svetoga Duha na Darove – najsvetiji trenutak Liturgije.',
-        lines: [n('Tebe pojemo, Tebe blagosiljamo, Tebi blagodarimo, Gospode, i molimo Ti se, Bože naš.')],
-      },
-      {
-        title: 'Dostojno jest',
-        hymn: true,
-        note: 'Na velike praznike umesto ove pesme peva se zadostojnik praznika.',
-        lines: [
-          s('Osobito za presvetu, prečistu, preblagoslovenu, slavnu Vladičicu našu Bogorodicu i Prisnodevu Mariju.'),
+          s('Стојмо смјерно, стојмо са страхом, пазимо да свети Принос у миру узнесемо.'),
+          n('Милост мира, жертву хваљенија.', 'Милост мира, жртву хвале.'),
+          s('(благосиља вјерне) Благодат Господа нашега Исуса Христа и љубав Бога и Оца и заједница Светога Духа да буде са свима вама.'),
+          n('И со духом твојим.', 'И са духом твојим.'),
+          s('(уздиже руке) Горе имајмо срца!'),
+          n('Имами ко Господу.', 'Имамо их ка Господу.'),
+          s('Заблагодаримо Господу.'),
           n(
-            'Dostojno je uistinu da blažimo Tebe, Bogorodice, uvek blaženu i sasvim neporočnu i Mater Boga našega. Tebe, časniju od Heruvima i neuporedivo slavniju od Serafima, Koja si bez istlenja rodila Boga Reč, Tebe, istinitu Bogorodicu, veličamo.',
+            'Достојно и праведно јест: поклањатисја Отцу и Сину и Свјатому Духу, Тројицје јединосушњеј и нераздјељњеј.',
+            'Достојно је и праведно: (по)клањати се Оцу и Сину и Светоме Духу, Тројици једносуштној и нераздјељивој.',
           ),
         ],
+        after:
+          'Наша срца су већ код Господа и због тога смо му захвални. Иначе, ово је прилика да обратимо пажњу на надвременску и натпросторну димензију Св. Литургије, јер ми се радујемо што су наша срца већ код Господа, иако Он још није дошао поново у историју.',
       },
       {
-        title: 'Pomen živih',
+        title: 'Побједничка пјесма',
+        hymn: true,
+        note: 'Побједничка пјесма „Свет...” јесте старозавјетна визија пророка који види хорове Анђела који пјевају пјесму Богу. Такође, побиједили смо своју природу и уздигли се изнад ње, те пјевамо:',
         lines: [
-          s('Najpre pomeni, Gospode, najsvetijeg patrijarha našeg (ime) i episkopa našeg (ime), i daruj ih svetim Tvojim Crkvama u miru, cele, časne, zdrave, dugovečne, koji pravo upravljaju rečju Tvoje istine.'),
-          n('I sve i sva.'),
-          s('I daj nam da jednim ustima i jednim srcem slavimo i opevamo prečasno i veličanstveno ime Tvoje, Oca i Sina i Svetoga Duha, sada i uvek i u vekove vekova.'),
-          AMIN,
-          s('I da budu milosti velikoga Boga i Spasa našega Isusa Hrista sa svima vama.'),
-          n('I sa duhom tvojim.'),
+          s('Побједничку пјесму појући, кличући, узвикујући и говорећи.'),
+          n(
+            'Свјат, Свјат, Свјат Господ Саваот. Исполн небо и земља слави Твојеја; Осана во вишњих. Благословен грјадиј во имја Господње, осана во вишњих.',
+            'Свет, свет, свет Господ Саваот! Пуни су небо и земља славе Твоје; осана на висинама, благословен који долази у име Господње; Осана на висинама.',
+          ),
         ],
+        after:
+          'Саваот – „Владар свих сила неба и земље”. Осана (јевр. хошиана – „спаси”) – радосни поздрав Христу приликом Његовог свечаног уласка у Јерусалим; израз вјеровања у срећу, добро и спасење кроз Њега.',
       },
       {
-        title: 'Jektenija pred Oče naš',
-        note: 'Na prve molbe narod odgovara: Gospode, pomiluj.',
+        title: 'Ријечи установљења',
         lines: [
-          d('Pomenuvši sve svete, opet i opet u miru Gospodu se pomolimo.'),
+          s('(показује на Свети Хљеб) Примите, једите, ово је Тијело моје, које се за вас ломи на отпуштење гријехова.'),
+          AMIN,
+          s('(показује на Свети Путир) Пијте из ње сви: ово је Крв моја Новога Завјета, која се за вас и за многе излива на отпуштење гријехова.'),
+          n('Амин (велико).'),
+          s('(уздиже свете Дарове и осјењује њима знак Крста) Твоје од Твојих, Теби приносећи због свега и за све!'),
+        ],
+        after:
+          'Ово су оригиналне Христове ријечи изговорене на Тајној Вечери, када је и установљена Св. Тајна Причешћа, а самим тим и Св. Литургија. „Твоје од Твојих”: Ми немамо ништа „своје”! Све је од Господа даровано! Ми узимамо дио те дароване материје (хљеб и вино) на коју смо ставили лични печат (не можемо пронаћи хљеб и вино у природи, него лично учествујемо у стварању), и узвраћамо Творцу.',
+      },
+      {
+        title: 'Тебе појем',
+        hymn: true,
+        lines: [
+          n(
+            'Тебе појем, Тебе благословим, Тебје благодарим Господи, и молим ти сја Боже наш (велико), и молим ти сја Боже наш (2х мало), и молим ти сја Боже наш (велико).',
+            'Тебе пјевамо, Тебе благосиљамо, Теби благодаримо, Господе; и молимо Ти се, Боже наш (велико); и молимо Ти се, Боже наш (2х мало); и молимо Ти се, Боже наш (велико).',
+          ),
+        ],
+        after: 'За то вријеме епископ и свештеници призивају Духа Светога да сиђе на предложене свете Дарове и претвори их.',
+      },
+      {
+        title: 'Достојно јест',
+        hymn: true,
+        lines: [
+          s('(кади пред Светим Престолом) Особито за Пресвету, Пречисту, Преблагословену, Славну Владичицу нашу Богородицу и Приснодјеву Марију!'),
+          n(
+            'Достојно јест јако во истину блажити тја Богородицу, присно блаженују и пренепорочнују и матер Бога нашего. Честњејшују херувим и славњејшују без сравњенија серафим, без истљенија Бога Слова рождшују, сушчују Богородицу тја величајем.',
+            'Достојно је, уистину, блаженом звати Тебе Богородицу, увијек блажену и најнепорочнију и Матер Бога нашега. Часнију од херувима и славнију неупоредиво од серафима, Тебе што Бога Логоса (Ријеч) непорочно роди, сушту Богородицу величамо.',
+          ),
+        ],
+        after:
+          'У овом најсветијем дијелу Св. Литургије не заборављамо ни Пресвету Дјеву Марију, која је својим пристанком и ријечима: „Ево слушкиње Господње, нека ми буде по ријечи твојој”! постала залог нашег спасења, љествица којом је Бог сишао с неба на земљу (сан Јаковљев). Док појемо „Достојно јест”, свештеник кади освећене дарове и говори (тихо) да је то жртва принесена и за све свете, и све наше упокојене, и за нас живе...',
+      },
+      {
+        title: 'Помен епископа',
+        lines: [
+          s('Најприје помени, Господе, преосвећеног епископа (име) и даруј га светим Твојим Црквама у миру, читава, часна, здрава, дуговјечна и да правилно управља ријечју истине Твоје.'),
+          n('И всјех и всја.', 'И све и сва.'),
+          s('И дај нам да једним устима и једним срцем славимо и пјевамо пречасно и величанствено име Твоје, Оца и Сина и Светога Духа, сада и увијек и у вијекове вијекова.'),
+          AMIN,
+          s('(окренувши се народу и благосиљајући га) И да буду милости великога Бога и Спаса нашега Исуса Христа са свима вама.'),
+          n('И со духом твојим.', 'И са духом твојим.'),
+        ],
+        after: 'Јединство СПЦ је у личности Патријарха, а локалне (епархијске) Цркве у Епископу.',
+      },
+      {
+        title: 'Прозбена јектенија',
+        lines: [
+          s('Поменувши све свете, опет и опет у миру Господу се помолимо.'),
           POMILUJ,
-          d('Za prinesene i osvećene časne Darove, Gospodu se pomolimo.'),
-          d('Da čovekoljubivi Bog naš, primivši ih na sveti i nadnebeski i duhovni Svoj žrtvenik kao miris duhovnog blagouhanja, nizpošalje nam božanstvenu blagodat i dar Svetoga Duha, pomolimo se.'),
-          d('Da se izbavimo od svake nevolje, gneva, opasnosti i nužde, Gospodu se pomolimo.'),
-          ZASTUPI,
+          s('За принесене и освећене часне Дарове Господу се помолимо.'),
           POMILUJ,
-          ...petitions(d('Jedinstvo vere i zajednicu Svetoga Duha zamolivši, sami sebe i jedni druge i sav život svoj Hristu Bogu predajmo.')),
-          s('I udostoj nas, Vladiko, da sa smelošću, neosuđeno, smemo prizivati Tebe, nebeskoga Boga Oca, i govoriti:'),
-        ],
-      },
-      {
-        title: 'Oče naš',
-        hymn: true,
-        note: 'Gospodnja molitva (Mt 6,9–13); izgovara je ili peva sav narod.',
-        lines: [
-          n(
-            'Oče naš, Koji si na nebesima, da se sveti ime Tvoje, da dođe Carstvo Tvoje, da bude volja Tvoja i na zemlji kao na nebu. Hleb naš nasušni daj nam danas, i oprosti nam dugove naše kao što i mi opraštamo dužnicima svojim, i ne uvedi nas u iskušenje, no izbavi nas od zloga.',
-          ),
-          s('Jer je Tvoje Carstvo i sila i slava, Oca i Sina i Svetoga Duha, sada i uvek i u vekove vekova.'),
-          AMIN,
-          s('Mir svima.'),
-          n('I duhu tvome.'),
-          d('Glave svoje Gospodu priklonite.'),
-          TEBI_GOSPODE,
-          s('Blagodaću i milosrđem i čovekoljubljem jedinorodnoga Sina Tvoga, sa Kojim si blagosloven, sa presvetim i blagim i životvornim Tvojim Duhom, sada i uvek i u vekove vekova.'),
-          AMIN,
-        ],
-      },
-      {
-        title: 'Jedan je Svet',
-        hymn: true,
-        note: 'Zatim se peva pričasni stih dana; nedeljom: „Hvalite Gospoda s nebesa, hvalite Ga na visinama. Aliluja.”',
-        lines: [d('Pazimo!'), s('Svetinje svetima!'), n('Jedan je Svet, jedan Gospod, Isus Hristos, u slavu Boga Oca. Amin.')],
-      },
-      {
-        title: 'Pričešće',
-        hymn: true,
-        note: 'Pred pričešće se zajedno čita molitva „Verujem, Gospode, i ispovedam”. Dok se narod pričešćuje, peva se: „Telo Hristovo primite, izvora besmrtnoga okusite.”',
-        lines: [
-          d('Sa strahom Božjim i verom pristupite!'),
-          n('Blagosloven Koji dolazi u ime Gospodnje. Bog je Gospod i javi se nama.'),
-          n(
-            'Verujem, Gospode, i ispovedam da si Ti uistinu Hristos, Sin Boga Živoga, Koji si došao na svet da spaseš grešnike, od kojih sam prvi ja. Još verujem da je ovo samo prečisto Telo Tvoje i ova sama časna Krv Tvoja. Zato Ti se molim: pomiluj me i oprosti mi sagrešenja moja, voljna i nevoljna, rečju, delom, svesna i nesvesna, i udostoj me da se neosuđeno pričestim prečistim Tajnama Tvojim, za oproštaj grehova i za život večni. Amin.',
-          ),
-          n(
-            'Večere Tvoje tajne, Sine Božji, primi me danas za pričesnika; jer neću reći tajnu neprijateljima Tvojim, niti ću Ti dati celiv kao Juda, nego Te kao razbojnik ispovedam: Pomeni me, Gospode, u Carstvu Svome.',
-          ),
-          n('Neka mi pričešće svetih Tajni Tvojih, Gospode, ne bude na sud ili osudu, nego na isceljenje duše i tela. Amin.'),
-          n('Telo Hristovo primite, izvora besmrtnoga okusite.'),
-        ],
-      },
-      {
-        title: 'Videsmo svetlost istinitu',
-        hymn: true,
-        note: 'Od Vaskrsa do Spasovdana umesto nje se peva „Hristos vaskrse”.',
-        lines: [
-          s('Spasi, Bože, narod Svoj i blagoslovi nasleđe Svoje.'),
-          n('Videsmo svetlost istinitu, primismo Duha nebeskoga, nađosmo veru istinitu, nerazdeljivoj Trojici klanjamo se, jer nas Ona spase.'),
-        ],
-      },
-      {
-        title: 'Neka se ispune usta naša',
-        hymn: true,
-        lines: [
-          s('Svagda, sada i uvek i u vekove vekova.'),
-          AMIN,
-          n(
-            'Neka se ispune usta naša hvalom Tvojom, Gospode, da opevamo slavu Tvoju, jer si nas udostojio da se pričestimo svetim, božanstvenim, besmrtnim i životvornim Tvojim Tajnama. Sačuvaj nas u Tvojoj svetinji, da se ceo dan poučavamo pravdi Tvojoj. Aliluja, aliluja, aliluja.',
-          ),
-        ],
-      },
-      {
-        title: 'Blagodarstvena jektenija',
-        lines: [
-          d('Prosti! Primivši božanstvene, svete, prečiste, besmrtne, nebeske i životvorne, strašne Hristove Tajne, dostojno blagodarimo Gospodu.'),
+          s('Да човјекољубиви Бог наш, примивши их у свој свети и наднебески и умни Жртвеник, као мирис миомира духовнога, ниспошље нам за то божанску благодат, и дар Светога Духа помолимо се.'),
           POMILUJ,
-          ZASTUPI,
+          IZBAVI,
+          n('Господи, помилуј (велико, а ако ђакон служи – мало).'),
+          ZASTITI,
           POMILUJ,
-          d('Dan ceo savršen, svet, miran i bezgrešan izmolivši, sami sebe i jedni druge i sav život svoj Hristu Bogu predajmo.'),
-          TEBI_GOSPODE,
-          s('Jer si Ti osvećenje naše, i Tebi slavu uznosimo, Ocu i Sinu i Svetome Duhu, sada i uvek i u vekove vekova.'),
+          ...petitions,
+          s('Измоливши јединство вјере и заједницу Светога Духа, сами себе и једни друге, и сав живот свој Христу Богу предајмо.'),
+          TEBJE,
+          s('И удостој нас, Владико, да смјело и неосуђено смијемо призивати Тебе небескога Бога и Оца и говорити:'),
+        ],
+      },
+      {
+        title: 'Оче наш',
+        hymn: true,
+        lines: [
+          n(
+            'Оче наш, који си на небесима, да се свети име Твоје, да дође Царство Твоје, да буде воља Твоја и на земљи као и на небу; хљеб наш насушни дај нам данас и опрости нам дугове наше као што и ми опраштамо дужницима својим; и не уведи нас у искушење, но избави нас од зла (злога).',
+          ),
+          s('Јер је Твоје Царство и сила и слава, Оца и Сина и Светога Духа, сада и увијек и у вијекове вијекова.'),
+          AMIN,
+          s('Мир свима!'),
+          n('И духови твојему.', 'И духу твоме.'),
+          s('Главе своје Господу приклоните.'),
+          n('Тебје, Господи (велико).'),
+          s('Благодаћу и милосрђем и човјекољубљем Јединороднога Сина Твога, са којим си благословен, са Пресветим, Благим и Животворним Твојим Духом, сада и увијек и у вијекове вијекова.'),
           AMIN,
         ],
       },
       {
-        title: 'Zaamvona molitva',
+        title: 'Један свет',
+        hymn: true,
+        note: 'Свештеник чини три поклона и за сваки говори тихо: „Боже, милостив буди мени грешноме и помилуј ме”, а затим гласно:',
         lines: [
-          s('S mirom izađimo.'),
-          n('U ime Gospodnje.'),
-          d('Gospodu se pomolimo.'),
+          s('Пазимо! Светиње светима.'),
+          n('Једин свјат, једин Господ, Исус Христос, во славу Бога Оца, Амин.', 'Један је свет, један Господ Исус Христос, у славу Бога Оца. Амин.'),
+        ],
+        after:
+          'Слиједи причешћивање свештеника у олтару. За то вријеме се пјева „Причастен” – духовна пјесма са евхаристијском тематиком. Након тога свештеник отвара двери и позива оне који су се припремили за Свето Причешће да приступе.',
+      },
+      {
+        title: 'Свето Причешће',
+        hymn: true,
+        lines: [
+          s('Са страхом Божјим и вјером приступите.'),
+          n('Благословен грјадиј во имја Господње, Бог Господ и јависја нам.', 'Благословен (је) који иде у име Господње, Бог је Господ и јави се нама.'),
+        ],
+        after:
+          'Сада приступају сви они који су се спремили за Свето Причешће, са страхом Божјим и руку прекрштених на грудима, и са свештеником понављају молитву пред Свето Причешће.',
+      },
+      {
+        title: 'Молитва пред Свето Причешће',
+        lines: [
+          n(
+            'Вјерујем, Господе, и исповиједам да си Ти заиста Христос, Син Бога Живога, Који си дошао у свијет да грешнике спасиш од којих сам први/а ја. Још вјерујем да је ово само пречисто Тијело Твоје и ово сама часна Крв Твоја. Стога Ти се молим: помилуј ме и опрости ми сагрјешења моја, хотимична и нехотимична, учињена ријечју и дјелом, свјесно и несвјесно и удостој ме да се неосуђено причестим пречистим Тајнама Твојим на отпуштење гријехова и на живот вјечни.\nПрими ме данас, Сине Божји, за причасника Тајне Вечере Твоје, јер нећу казати тајну непријатељима Твојим, нити ћу Ти дати цјелив као Јуда, већ као разбојник исповиједам Те: помени ме, Господе, у Царству Твоме.\nНека ми причешћивање Светим Тајнама Твојим, Господе, не буде на суд или на осуду, већ на исцјељење душе и тијела. Амин.',
+          ),
+        ],
+        after:
+          'Свето Причешће је најбитнији моменат, не само на Светој Литургији него и у животу сваког хришћанина. Треба се чешће причешћивати, али са одговарајућом припремом: постом према својим могућностима, исповијешћу, уздржавањем, молитвом. „Али човјек нека испитује себе, и тако од хљеба нека једе и од чаше нека пије” (1. Кор. 11, 28). Св. Причешће није магијска формула која дјелује независно од нас, него нас Господ прима онако како ми примамо Њега и своје ближње: „Заиста вам кажем: кад учинисте једноме од ове моје најмање браће, мени учинисте” (Мт. 25, 40).',
+      },
+      {
+        title: 'Видјехом свјет истиниј',
+        hymn: true,
+        lines: [
+          s('(благосиља народ) Спаси, Боже, народ Твој и благослови насљеђе Твоје.'),
+          n(
+            'Видјехом свјет истиниј, пријахом Духа небеснаго, обрјетохом вјеру истинују, нераздјељњеј Тројицје поклањајемсја; та бо нас спасла јест.',
+            'Видјесмо Свјетлост истинску, примисмо Духа Небескога, нађосмо вјеру истиниту, клањамо се нераздјељивој Тројици, јер нас је спасла Она.',
+          ),
+        ],
+      },
+      {
+        title: 'Да исполњатсја уста наша',
+        hymn: true,
+        note: 'Свештеник узима Свети Путир и Дискос и тихо говори: „Благословен Бог наш”, а затим, окренувши се према народу, гласно:',
+        lines: [
+          s('Свагда, сада и увијек и у вијекове вијекова.'),
+          n(
+            'Амин. Да исполњатсја уста наша хваљенија Твојего Господи, јако да појем славу Твоју, јако сподобил јеси нас причаститисја свјатим Твојим божественим безсмертним и животворјашчим тајнам, собљуди нас во Твојеј свјатињи, вес ден поучатисја правде Твојеј. Алилуја, Алилуја, Алилуја.',
+            'Амин. Нека се испуне уста наша хвале Твоје, Господе, да пјевамо славу Твоју, јер си нас удостојио да се причестимо светим Твојим, божанским, бесмртним и животворним Тајнама; сачувај нас у Твојој светињи, да се сав дан поучавамо правди Твојој. Алилуја, Алилуја, Алилуја.',
+          ),
+        ],
+      },
+      {
+        title: 'Благодарствена јектенија',
+        lines: [
+          s('Примивши божанске, свете, пречисте, бесмртне, небеске и животворне страшне Христове Тајне, стојећи смјерно, достојно заблагодаримо Господу.'),
+          POMILUJ,
+          ZASTITI,
+          POMILUJ,
+          s('Измоливши сав дан савршен, свет, миран и безгрешан, сами себе и једни друге и сав живот свој Христу Богу предајмо.'),
+          TEBJE,
+          s('Јер си Ти освећење наше и Теби славу узносимо, Оцу и Сину и Светоме Духу, сада и увијек и у вијекове вијекова.'),
+          AMIN,
+        ],
+      },
+      {
+        title: 'Заамвона молитва',
+        lines: [
+          s('У миру изиђимо.'),
+          n('О имени Господњи.', 'У име Господње.'),
+          s('Господу се помолимо.'),
           POMILUJ,
           s(
-            'Blagosiljajući one koji Tebe blagosiljaju, Gospode, i osvećujući one koji se u Tebe uzdaju, spasi narod Svoj i blagoslovi nasleđe Svoje. Čuvaj punoću Crkve Svoje, osveti one koji ljube lepotu doma Tvoga; Ti ih proslavi božanstvenom silom Svojom i ne ostavi nas koji se uzdamo u Tebe. Mir svetu Svome daruj, Crkvama Svojim, sveštenicima, onima koji upravljaju, vojsci i svemu narodu Svome. Jer je svaki dobri dar i svaki savršeni poklon odozgo, od Tebe, Oca svetlosti, i Tebi slavu i blagodarnost i poklonjenje uznosimo, Ocu i Sinu i Svetome Duhu, sada i uvek i u vekove vekova.',
+            '(излази из Олтара, стаје иза Амвона и чита) Господе, Ти благосиљаш оне који Тебе благосиљају и освећујеш оне који се у Тебе уздају, спаси народ Твој и благослови насљеђе Твоје, чувај пуноћу Цркве Твоје, освети оне који љубе красоту дома Твога; Ти их прослави божанском силом Твојом и не остави нас који се у Тебе надамо; даруј мир свијету Твоме, Црквама Твојим, свештеницима и свему народу Твоме, јер сваки добри дар и сваки савршени поклон одозго је, силази од Тебе, Оца свјетлости, и Теби славу и благодарење и поклоњење узносимо, Оцу и Сину и Светоме Духу, сада и увијек и у вијекове вијекова.',
           ),
-          AMIN,
         ],
       },
       {
-        title: 'Budi ime Gospodnje',
+        title: 'Буди имја Господње',
         hymn: true,
-        lines: [n('Neka bude ime Gospodnje blagosloveno od sada i doveka. (tri puta)')],
+        lines: [n('Амин. Буди имја Господње благословено от ниње и до вијека (трипут).', 'Амин. Нека буде име Господње благословено од сада и до вијека.')],
       },
       {
-        title: 'Blagoslov i otpust',
-        note: 'Na kraju vernici celivaju krst i primaju naforu (antidoron).',
+        title: 'Отпуст',
         lines: [
-          s('Blagoslov Gospodnji na vama, blagodaću i čovekoljubljem Njegovim, svagda, sada i uvek i u vekove vekova.'),
-          AMIN,
-          s('Slava Tebi, Hriste Bože, nado naša, slava Tebi.'),
-          SLAVA_I_SADA,
-          n('Gospode, pomiluj. (tri puta) Blagoslovi.'),
-          s(
-            'Hristos, istiniti Bog naš, molitvama prečiste Svoje Matere, svetih slavnih i svehvalnih apostola, svetoga oca našeg Jovana Zlatoustog, arhiepiskopa carigradskog, svetoga (kojeg slavimo toga dana) i svih svetih, pomilovaće i spasti nas, jer je blag i čovekoljubiv.',
-          ),
+          s('Слава Теби, Христе Боже, надо наша, слава Теби.'),
+          n('Слава Оцу и Сину и Светоме Духу, сада и увијек и у вијекове вијекова. Амин. Господе, помилуј (трипут). Оче (ако епископ служи, онда: Владико свети) благослови.'),
+          s('(даје отпуст)'),
           AMIN,
         ],
+        after: 'Крај Св. Литургије.',
       },
     ],
   },

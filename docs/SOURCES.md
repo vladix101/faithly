@@ -90,6 +90,14 @@ molitve sv. Makarija i dr.) **nisu uključene**: srpski prevodi u molitvenicima 
 spc.rs) zaštićeni su autorskim pravom, a nije pronađeno izdanje sa jasnom dozvolom. Mogu se dodati u
 `prayers.json` uz poseban izvor kada se pribavi dozvola (format bi tada trebalo proširiti poljem za tekst).
 
+### Sveta Liturgija
+
+`src/lib/liturgy.ts` – tekst Božanstvene Liturgije Sv. Jovana Zlatoustog (vozglasi, odgovori naroda, pesme na
+crkvenoslovenskom sa srpskim prevodom i objašnjenja) preuzet je sa stranice „Tekst Svete Liturgije” parohije
+Aleksandrovac: https://parohijaaleksandrovacka.blogspot.com/p/blog-page_0.html. Stranica ne navodi licencu; tekst je
+uključen po odluci autora aplikacije, uz navođenje izvora na ekranu Liturgije. Ispravljene su samo očigledne greške
+u kucanju (npr. „q” umesto „љ”).
+
 ## 5. Ostalo
 
 - Fontovi Alegreya i Alegreya Sans (Huerta Tipográfica) – SIL Open Font License 1.1, preko `@expo-google-fonts`.

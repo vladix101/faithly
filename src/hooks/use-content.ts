@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { getBooks, type Book } from '@/db/content';
+import { markDayRead } from '@/db/user';
 import { localDateKey } from '@/lib/dates';
 import { useApp } from '@/state/app';
 
@@ -61,6 +62,22 @@ export function useToday(): string {
     };
   }, []);
   return today;
+}
+
+/**
+ * Counts today toward the "days in a row" streak whenever the app is opened or brought back
+ * to the foreground, whatever screen it opens on (e.g. from a notification).
+ */
+export function useRecordDailyVisit(): void {
+  const { user } = useApp();
+  useEffect(() => {
+    const record = () => markDayRead(user, localDateKey()).catch((e) => console.warn(e));
+    record();
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') record();
+    });
+    return () => sub.remove();
+  }, [user]);
 }
 
 export type { SQLiteDatabase };

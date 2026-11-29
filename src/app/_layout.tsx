@@ -17,6 +17,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { PwaShell } from '@/components/pwa-shell';
+import { useRecordDailyVisit } from '@/hooks/use-content';
 import { setupNotifications, useNotificationRouting } from '@/services/notification-routing';
 import { useReminderSync } from '@/services/reminder-sync';
 import { AppProvider, useApp } from '@/state/app';
@@ -29,6 +30,7 @@ function Navigation() {
   const { colors, dark, ui } = useApp();
   useReminderSync();
   useNotificationRouting();
+  useRecordDailyVisit();
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.bg).catch(() => undefined);
   }, [colors.bg]);
@@ -49,6 +51,7 @@ function Navigation() {
         <Stack.Screen name="read/[book]/[chapter]" options={{ title: '' }} />
         <Stack.Screen name="search" options={{ title: ui('Pretraga Biblije') }} />
         <Stack.Screen name="prayer/[id]" options={{ title: '' }} />
+        <Stack.Screen name="liturgy" options={{ title: ui('Sveta Liturgija') }} />
         <Stack.Screen name="note/[book]/[chapter]/[verse]" options={{ title: ui('Beleška'), presentation: 'modal' }} />
         <Stack.Screen name="settings" options={{ title: ui('Podešavanja') }} />
         <Stack.Screen name="about" options={{ title: ui('O aplikaciji') }} />

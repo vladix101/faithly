@@ -42,12 +42,14 @@ export default function TodayScreen() {
   );
 
   const [favorite, setFavorite] = useState<boolean | null>(null);
-  const [state, reload] = useLoader(
+  const [state] = useLoader(
     useCallback(async () => {
+      // Opening the app counts the day (also recorded app-wide); awaited here so the count includes today.
+      await markDayRead(user, today);
       const days = await getReadDays(user);
       const fav = quote ? await isVerseFavorite(user, quote.range) : false;
       setFavorite(fav);
-      return { readToday: days.includes(today), streak: computeStreak(days, today) };
+      return { streak: computeStreak(days, today) };
     }, [user, today, quote]),
   );
 
@@ -75,11 +77,6 @@ export default function TodayScreen() {
   const toggleFavorite = async () => {
     if (quote) setFavorite(await toggleVerseFavorite(user, quote.range));
   };
-  const markRead = async () => {
-    await markDayRead(user, today);
-    reload();
-  };
-
   return (
     <Screen>
       <View style={styles.header}>
@@ -148,19 +145,10 @@ export default function TodayScreen() {
         <View style={{ flex: 1 }}>
           <T variant="title">{state ? `${state.streak} ${ui(daysLabel(state.streak))}` : ' '}</T>
           <T variant="small" muted>
-            {ui('zaredom pročitan citat dana')}
+            {ui('zaredom u aplikaciji – dan se računa čim je otvoriš')}
           </T>
         </View>
-        {state?.readToday ? (
-          <View style={styles.readDone} accessible accessibilityLabel={ui('Danas je pročitano')}>
-            <Ionicons name="checkmark-circle" size={22} color={colors.gold} />
-            <T variant="label" color={colors.gold}>
-              {ui('Pročitano')}
-            </T>
-          </View>
-        ) : (
-          <Button label={ui('Pročitano')} icon="checkmark" onPress={markRead} />
-        )}
+        <Ionicons name="flame" size={28} color={colors.gold} accessibilityElementsHidden importantForAccessibility="no" />
       </View>
 
       <Pressable
@@ -215,6 +203,5 @@ const styles = StyleSheet.create({
     paddingTop: space.l,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  readDone: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 48, paddingHorizontal: space.s },
   feast: { marginTop: space.xl, paddingTop: space.l, borderTopWidth: StyleSheet.hairlineWidth, gap: space.xs },
 });

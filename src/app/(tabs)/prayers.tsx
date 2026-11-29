@@ -38,7 +38,18 @@ export default function PrayersScreen() {
         accessibilityLabel={ui('Pretraži molitve')}
         style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.line, color: colors.ink }]}
       />
-      {prayers && !prayers.length ? <Empty icon="search-outline" text={ui('Nijedna molitva ne sadrži tražene reči.')} /> : null}
+      {norm ? null : (
+        <>
+          <SectionTitle>{ui('Bogosluženje')}</SectionTitle>
+          <Row
+            icon="musical-notes-outline"
+            title={ui('Sveta Liturgija')}
+            subtitle={ui('Ceo poredak i pesme – Heruvimska, Pobednička, Dostojno jest…')}
+            onPress={() => router.push('/liturgy')}
+          />
+        </>
+      )}
+      {prayers && !prayers.length ?<Empty icon="search-outline" text={ui('Nijedna molitva ne sadrži tražene reči.')} /> : null}
       {CATEGORIES.map((cat) => {
         const items = prayers?.filter((p) => p.category === cat.id) ?? [];
         if (!items.length) return null;

@@ -49,10 +49,10 @@ Google Play-a – izaberi „Instaliraj ipak”.
 
 | Kartica | Šta radi |
 | --- | --- |
-| **Danas** | Datum (građanski i crkveni), citat dana, „Pročitaj u Bibliji”, omiljeni, deljenje, „Pročitano” i niz uzastopnih dana, praznik i post danas. Podešavanja su na ikonici zupčanika. |
+| **Danas** | Datum (građanski i crkveni), citat dana, „Pročitaj u Bibliji”, omiljeni, deljenje, niz uzastopnih dana (dan se računa automatski pri otvaranju aplikacije), praznik i post danas. Podešavanja su na ikonici zupčanika. |
 | **Biblija** | Stari/Novi zavet → knjiga → glava → stihovi, prethodna/sledeća glava, veličina teksta, poslednje mesto čitanja, omiljeni stihovi, beleške, deljenje, pretraga po tekstu i referenci (npr. `Jn 3:16`, `Пс 23,1-3`). |
 | **Kalendar** | Mesečni pregled, „Danas”, svetitelji, crveno slovo, post (voda / ulje / riba / bez mesa), naziv posta, crkveni datum, izvor. |
-| **Molitve** | Jutarnje, večernje, pre i posle jela, ostale; pretraga, veličina teksta, omiljeni. |
+| **Molitve** | Sveta Liturgija (ceo poredak ili samo pesme); jutarnje, večernje, pre i posle jela, ostale; pretraga, veličina teksta, omiljeni. |
 | **Omiljeni** | Sačuvani stihovi, molitve i beleške. |
 
 Latinica/ćirilica, svetla/tamna tema i sistemsko povećanje teksta. Detalji o sadržaju i licencama:
